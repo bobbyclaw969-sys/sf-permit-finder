@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permit Lead Finder - SF Bay Area</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 26px;
+            margin-bottom: 6px;
+        }
+        
+        .tagline {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .search-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        select, input {
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .search-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .results-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .results-count {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .export-btn {
+            padding: 8px 14px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .permit-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: box-shadow 0.2s;
+        }
+        
+        .permit-card:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .permit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .permit-number {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .permit-type {
+            background: var(--light);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--gray);
+        }
+        
+        .permit-desc {
+            font-size: 13px;
+            color: var(--dark);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .permit-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        
+        .detail-item {
+            font-size: 12px;
+        }
+        
+        .detail-label {
+            color: var(--gray);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-value {
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        .cost-value {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+        
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray);
+        }
+        
+        .note {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 14px;
+            font-size: 12px;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 55 L10 90 L45 90 L45 55 Z" fill="none" stroke="#2563eb" stroke-width="4"/>
+                    <circle cx="50" cy="35" r="25" fill="none" stroke="#2563eb" stroke-width="4"/>
+                    <line x1="50" y1="10" x2="50" y2="35" stroke="#2563eb" stroke-width="4"/>
+                    <line x1="50" y1="35" x2="65" y2="50" stroke="#2563eb" stroke-width="3"/>
+                    <line x1="50" y1="35" x2="35" y2="50" stroke="#2563eb" stroke-width="3"/>
+                    <text x="50" y="42" font-family="Georgia,serif" font-size="20" font-weight="bold" fill="#2563eb" text-anchor="middle">B</text>
+                </svg>
+                <h1>Permit Lead Finder</h1>
+            </div>
+            <p class="tagline">San Francisco Building Permits - Real-time API Data</p>
+        </div>
+        
+        <div class="search-panel">
+            <div class="search-form">
+                <div class="form-group">
+                    <label>Permit Type</label>
+                    <select id="permitType">
+                        <option value="">All Types</option>
+                        <option value="1">New Building</option>
+                        <option value="2">Addition</option>
+                        <option value="3">Alteration</option>
+                        <option value="4">Sign</option>
+                        <option value="5">Grading</option>
+                        <option value="6">Foundation</option>
+                        <option value="7">Wood Burning Device</option>
+                        <option value="8">OTC Alterations</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status">
+                        <option value="">All Statuses</option>
+                        <option value="filed">Filed</option>
+                        <option value="issued">Issued</option>
+                        <option value="complete">Complete</option>
+                        <option value="expired">Expired</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Neighborhood</label>
+                    <select id="neighborhood">
+                        <option value="">All Neighborhoods</option>
+                        <option value="Mission">Mission</option>
+                        <option value="Sunset">Sunset</option>
+                        <option value="Richmond">Richmond</option>
+                        <option value="Noe Valley">Noe Valley</option>
+                        <option value="Pacific Heights">Pacific Heights</option>
+                        <option value="Marina">Marina</option>
+                        <option value="Potrero Hill">Potrero Hill</option>
+                        <option value="Bernal Heights">Bernal Heights</option>
+                        <option value="SOMA">SOMA</option>
+                        <option value="Castro">Castro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Min Cost ($)</label>
+                    <input type="number" id="minCost" placeholder="e.g. 10000">
+                </div>
+                <div class="form-group">
+                    <label>Max Results</label>
+                    <input type="number" id="maxResults" value="50" min="10" max="200">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="search-btn" onclick="searchPermits()" id="searchBtn">
+                        🔍 Search Permits
+                    </button>
+                </div>
+            </div>
+            
+            <div class="note">
+                <strong>Data Source:</strong> San Francisco Department of Building Inspection (DataSF Open Data)
+            </div>
+        </div>
+        
+        <div class="results-panel">
+            <div class="results-header">
+                <span class="results-count" id="resultsCount">Enter search criteria</span>
+                <button class="export-btn" onclick="exportCSV()" id="exportBtn" style="display:none;">📥 Export</button>
+            </div>
+            
+            <div class="loading" id="loading" style="display:none;">
+                <div class="spinner"></div>
+                <p>Loading permits from SF Open Data...</p>
+            </div>
+            
+            <div class="empty-state" id="emptyState">
+                <p>Select filters and click Search to find building permits</p>
+            </div>
+            
+            <div id="resultsList"></div>
+        </div>
+    </div>
+    
+    <script>
+        let permits = [];
+        
+        const API_URL = 'https://data.sfgov.org/resource/i98e-djp9.json';
+        
+        const PERMIT_TYPES = {
+            '1': 'New Building',
+            '2': 'Addition', 
+            '3': 'Alteration',
+            '4': 'Sign',
+            '5': 'Grading',
+            '6': 'Foundation',
+            '7': 'Wood Burning',
+            '8': 'OTC Alteration'
+        };
+        
+        async function searchPermits() {
+            const permitType = document.getElementById('permitType').value;
+            const status = document.getElementById('status').value;
+            const neighborhood = document.getElementById('neighborhood').value;
+            const minCost = parseInt(document.getElementById('minCost').value) || 0;
+            const maxResults = parseInt(document.getElementById('maxResults').value) || 50;
+            
+            // Build query
+            let query = `?$limit=${maxResults}`;
+            if (permitType) query += `&permit_type=${permitType}`;
+            if (status) query += `&status=${status}`;
+            if (neighborhood) query += `&neighborhoods_analysis_boundaries=${encodeURIComponent(neighborhood)}`;
+            query += `&$order=permit_creation_date desc`;
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resultsList').innerHTML = '';
+            document.getElementById('searchBtn').disabled = true;
+            
+            try {
+                const response = await fetch(API_URL + query);
+                let data = await response.json();
+                
+                // Filter by min cost client-side if needed
+                if (minCost > 0) {
+                    data = data.filter(p => (p.estimated_cost || 0) >= minCost);
+                }
+                
+                permits = data;
+                displayResults();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error fetching permits. Please try again.');
+            }
+            
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('searchBtn').disabled = false;
+        }
+        
+        function displayResults() {
+            const resultsList = document.getElementById('resultsList');
+            const resultsCount = document.getElementById('resultsCount');
+            const exportBtn = document.getElementById('exportBtn');
+            
+            if (permits.length === 0) {
+                resultsCount.textContent = 'No permits found';
+                exportBtn.style.display = 'none';
+                return;
+            }
+            
+            resultsCount.textContent = `${permits.length} permit${permits.length !== 1 ? 's' : ''} found`;
+            exportBtn.style.display = 'block';
+            
+            resultsList.innerHTML = permits.map(permit => {
+                const type = PERMIT_TYPES[permit.permit_type] || permit.permit_type_definition || 'Unknown';
+                const address = `${permit.street_number || ''} ${permit.street_name || ''} ${permit.street_suffix || ''}`.trim();
+                const cost = permit.estimated_cost ? `$${parseInt(permit.estimated_cost).toLocaleString()}` : 'N/A';
+                
+                return `
+                    <div class="permit-card">
+                        <div class="permit-header">
+                            <span class="permit-number">${permit.permit_number}</span>
+                            <span class="permit-type">${type}</span>
+                        </div>
+                        <div class="permit-desc">${permit.description || 'No description'}</div>
+                        <div class="permit-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Address</div>
+                                <div class="detail-value">${address}${permit.zipcode ? ', ' + permit.zipcode : ''}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Status</div>
+                                <div class="detail-value">${permit.status || 'Unknown'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Est. Cost</div>
+                                <div class="cost-value">${cost}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Neighborhood</div>
+                                <div class="detail-value">${permit.neighborhoods_analysis_boundaries || 'N/A'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Filed Date</div>
+                                <div class="detail-value">${permit.filed_date ? new Date(permit.filed_date).toLocaleDateString() : 'N/A'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function exportCSV() {
+            const headers = ['Permit #', 'Type', 'Description', 'Address', 'Zipcode', 'Status', 'Cost', 'Neighborhood', 'Filed Date'];
+            const rows = permits.map(p => [
+                p.permit_number,
+                PERMIT_TYPES[p.permit_type] || p.permit_type_definition || '',
+                (p.description || '').replace(/,/g, ';'),
+                `${p.street_number || ''} ${p.street_name || ''} ${p.street_suffix || ''}`.trim(),
+                p.zipcode || '',
+                p.status || '',
+                p.estimated_cost || '',
+                p.neighborhoods_analysis_boundaries || '',
+                p.filed_date || ''
+            ]);
+            
+            const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sf-permits-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
